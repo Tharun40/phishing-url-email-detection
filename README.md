@@ -360,22 +360,9 @@ Contributions welcome! Please:
 4. Push to the branch
 5. Create a Pull Request
 
-## 📞 Support
-
-For issues or questions:
-- Check `test_inputs.txt` for examples
-- Review error messages carefully
-- Ensure all files are in the same directory
-- Verify Flask is installed: `pip show flask`
-
 ## 🎓 Learning Resources
 
 - [Flask Documentation](https://flask.palletsprojects.com/)
 - [OWASP Web Security](https://owasp.org/)
 - [Python Security Best Practices](https://python.readthedocs.io/en/stable/library/security_warnings.html)
 
----
-
-**Version:** 1.0  
-**Last Updated:** January 21, 2026  
-**Author:** Senior Flask Developer
