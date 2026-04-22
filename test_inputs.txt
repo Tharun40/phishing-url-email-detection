@@ -1,0 +1,156 @@
+================================================================================
+PHISHING DETECTION SYSTEM - TEST INPUTS
+================================================================================
+Use these test cases to verify the phishing detection system.
+Copy and paste the inputs into the web application.
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ SAFE URLs (Expected Result: SAFE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Google Homepage
+https://www.google.com
+
+2. GitHub Website
+https://github.com
+
+3. Microsoft Official Site
+https://www.microsoft.com/en-us/
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+❌ PHISHING URLs (Expected Result: PHISHING)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Long Suspicious URL (Length > 75 characters)
+https://www.secure-banking-verification-portal-account-update-required-login.com/verify
+
+2. IP Address URL (Contains IP address)
+https://192.168.1.100/secure/login
+
+3. URL with @ Symbol (Obfuscation)
+https://user@phishing-site.com/login
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ SAFE EMAILS (Expected Result: SAFE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Normal Business Email
+───────────────────────────────────────────────────────────────────────────────
+Hello Team,
+
+I hope this message finds you well. I wanted to follow up on our meeting 
+scheduled for next week. Please confirm your availability at your earliest 
+convenience.
+
+Looking forward to our discussion.
+
+Best regards,
+John Smith
+───────────────────────────────────────────────────────────────────────────────
+
+
+2. Newsletter Email
+───────────────────────────────────────────────────────────────────────────────
+Welcome to our monthly newsletter!
+
+This month we're featuring new articles about technology trends, industry 
+insights, and upcoming events. Visit our website at https://www.example.com 
+to read more.
+
+We appreciate your continued support.
+
+Thank you,
+Marketing Team
+───────────────────────────────────────────────────────────────────────────────
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+❌ PHISHING EMAILS (Expected Result: PHISHING)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Urgent Account Verification (Contains: urgent, verify, click)
+───────────────────────────────────────────────────────────────────────────────
+URGENT: Account Verification Required
+
+Dear Customer,
+
+Your account has been flagged for unusual activity. You must verify your 
+identity immediately to prevent account suspension.
+
+Click here to verify your account now: https://bit.ly/verify123
+
+This is urgent and requires immediate action. Failure to verify within 24 
+hours will result in permanent account closure.
+
+Thank you,
+Security Team
+───────────────────────────────────────────────────────────────────────────────
+
+
+2. Account Locked Warning (Contains: account locked, verify, suspicious link)
+───────────────────────────────────────────────────────────────────────────────
+Your Account Has Been Locked
+
+Dear Valued Customer,
+
+We detected suspicious activity on your account. Your account has been locked 
+for your security.
+
+To unlock your account, please verify your information immediately by visiting:
+https://192.168.50.10/secure/login/update
+
+Click the link above to restore access. This action is required within 12 hours.
+
+Security Department
+───────────────────────────────────────────────────────────────────────────────
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADDITIONAL TEST CASES (EDGE CASES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ HTTP instead of HTTPS (Expected: PHISHING)
+http://www.example.com
+
+❌ Email with Multiple Suspicious Elements (Expected: PHISHING)
+Dear User,
+
+URGENT! Click here immediately to verify your account and prevent suspension.
+Your account will be locked in 24 hours if you don't act now!
+
+https://bit.ly/urgent-verify
+
+Security Team
+
+
+================================================================================
+TESTING INSTRUCTIONS:
+================================================================================
+
+1. Start the Flask application: python app.py
+2. Open browser to: http://127.0.0.1:5000
+3. Copy test inputs above and paste into the web form
+4. Verify that the system correctly identifies SAFE vs PHISHING
+5. Check that green color displays for SAFE results
+6. Check that red color displays for PHISHING results
+
+================================================================================
+EXPECTED BEHAVIOR:
+================================================================================
+
+SAFE URLs:
+  ✅ All should pass (start with https, reasonable length, no suspicious patterns)
+
+PHISHING URLs:
+  ❌ All should fail (violate one or more rules: length, IP, @, http)
+
+SAFE EMAILS:
+  ✅ Should pass (no urgent keywords, no suspicious links)
+
+PHISHING EMAILS:
+  ❌ Should fail (contain urgent/verify/click/account locked keywords)
+
+================================================================================

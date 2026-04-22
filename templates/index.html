@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Detection System</title>
+    <!-- Link to CSS file in static folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <h1>🛡️ Phishing Detection System</h1>
+        <p class="subtitle">Detect phishing attempts in URLs and emails</p>
+
+        <!-- Detection Form -->
+        <form id="detectionForm">
+            <!-- URL Input -->
+            <div class="form-group">
+                <label for="urlInput">URL to Check:</label>
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    name="url" 
+                    placeholder="https://example.com"
+                >
+            </div>
+
+            <!-- Email Content Textarea -->
+            <div class="form-group">
+                <label for="emailInput">Email Content to Check:</label>
+                <textarea 
+                    id="emailInput" 
+                    name="email" 
+                    placeholder="Paste email content here..."
+                ></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit">Analyze for Phishing</button>
+        </form>
+
+        <!-- Result Section -->
+        <div id="resultSection" class="result-section">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-details" id="resultDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get form and result elements
+        const form = document.getElementById('detectionForm');
+        const resultSection = document.getElementById('resultSection');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDetails = document.getElementById('resultDetails');
+
+        // Handle form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Get input values
+            const url = document.getElementById('urlInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+
+            // Validate that at least one field is filled
+            if (!url && !email) {
+                alert('Please enter a URL or email content to check.');
+                return;
+            }
+
+            // Disable button and show loading state
+            const button = form.querySelector('button');
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Analyzing...';
+
+            try {
+                // Send POST request to Flask backend
+                const response = await fetch('/api/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        email: email
+                    })
+                });
+
+                const data = await response.json();
+
+                // Check for errors
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+
+                // Build details HTML
+                let details = '';
+                details += '<strong>Overall Confidence:</strong> ' + data.overall_confidence + '%<br><br>';
+                
+                if (data.all_reasons && data.all_reasons.length > 0) {
+                    details += '<strong>Analysis Details:</strong><ul style="margin: 10px 0; padding-left: 20px;">';
+                    data.all_reasons.forEach(reason => {
+                        details += '<li>' + reason + '</li>';
+                    });
+                    details += '</ul>';
+                }
+
+                details += '<br><em>Analyzed at: ' + data.timestamp + '</em>';
+
+                // Display result
+                resultSection.classList.remove('safe', 'phishing');
+                
+                if (data.overall_result === 'PHISHING') {
+                    resultSection.classList.add('phishing', 'show');
+                    resultTitle.textContent = '⚠️ PHISHING DETECTED';
+                    resultDetails.innerHTML = details + '<br><br><strong>⚠️ Warning:</strong> This appears to be a phishing attempt. Do not click any links or provide personal information.';
+                } else {
+                    resultSection.classList.add('safe', 'show');
+                    resultTitle.textContent = '✅ SAFE';
+                    resultDetails.innerHTML = details + '<br><br><strong>✓ Note:</strong> No significant phishing indicators detected. However, always remain cautious.';
+                }
+
+                // Scroll to result
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error connecting to server. Please make sure the Flask backend is running.');
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
